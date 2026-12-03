@@ -480,7 +480,7 @@ async function buildOriginalLanguageCoverageReport() {
       tokenCoverageStatus: status,
       lemmaCoverage: status,
       morphologyCoverage: status,
-      strongsCoverage: status, // Strong's dictionary loaded module-wide, applies uniformly once a token exists
+      strongsCoverage: status, // Strong's number is on the token; the displayed gloss is the STEP lexicon entry for that number
       transliterationCoverage: status,
       literalGlossCoverage: status,
       spotCheckReference: hasOt || hasNt ? spotCheckReference(bookNameLower) : null,
@@ -491,16 +491,15 @@ async function buildOriginalLanguageCoverageReport() {
 
   const doctrineToLanguageLinks = doctrineReport.topics.filter((t) => t.originalLanguageCoverage).length;
 
-  // Flag the documented, known gloss-order limitation (Strong's kjv_def is
-  // alphabetically ordered inside the dictionary's own field, not ordered by
-  // contextual frequency) rather than silently hiding it or "fixing" it with
-  // an AI re-ranking, which the batch explicitly forbids.
+  // The displayed gloss is STEP's short Gloss for that Strong's number, not an
+  // alphabetical slice of Strong's KJV renderings and not an AI re-ranking.
   const misleadingGlossOrderNote =
-    'literalGloss is deterministically the FIRST entry in Strong\'s own kjv_def field for that lemma. ' +
-    'Strong\'s orders kjv_def alphabetically, not by contextual frequency, so a well-attested lemma ' +
-    '(e.g. H0430 "Elohim") can surface an atypical first gloss (e.g. "angels" before "God") on a verse ' +
-    'where the contextual meaning is the far more common sense. This is genuine vendored dictionary data, ' +
-    'never invented, but it can look misleading without this note.';
+    'literalGloss is the STEP Bible lexicon gloss (TBESH for Hebrew/Aramaic, TBESG for Greek), ' +
+    'the short Gloss field created by Tyndale scholars under CC BY 4.0. ' +
+    'It is not the first alphabetical King James rendering from Strong\'s. ' +
+    'When several STEP rows share a number, the provider uses the head sense ' +
+    '(the row whose relation is "=", preferring the G disambiguation when more than one head exists). ' +
+    'A missing STEP gloss is left blank. Strong\'s text is not substituted.';
 
   const summary = {
     generatedAt: new Date().toISOString(),
@@ -512,8 +511,8 @@ async function buildOriginalLanguageCoverageReport() {
     doctrineTopicsWithOriginalLanguageLink: doctrineToLanguageLinks,
     doctrineTopicsTotal: doctrineReport.topics.length,
     misleadingGlossOrderNote,
-    unsupportedLexicalNotes: 'none found — literalGloss/fullDefinition are always sourced from Strong\'s dictionary fields, never a free-text AI note',
-    datasetVersionConsistency: 'OSHB (Westminster Leningrad Codex, CC BY 4.0) + Nestle1904 GNT (public domain) + Strong\'s Hebrew/Greek dictionaries (CC BY-SA) — see data/original-language/CORPUS-METADATA.json',
+    unsupportedLexicalNotes: 'none found — literalGloss is always the STEP Bible Gloss field, never a free-text AI note and never a Strong\'s substitute',
+    datasetVersionConsistency: 'OSHB (Westminster Leningrad Codex, CC BY 4.0) + Nestle1904 GNT (CC0) + STEP Bible TBESH/TBESG glosses (CC BY 4.0, commit 5de0a47f35f0fc13dfe1430d104e5db8a4285f9c). Open Scriptures Strong\'s (CC BY-SA) is retained as a backup and is not the reader-facing definition. See data/original-language/CORPUS-METADATA.json',
   };
 
   return { perBook, summary };

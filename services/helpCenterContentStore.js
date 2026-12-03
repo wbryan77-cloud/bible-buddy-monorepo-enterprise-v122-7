@@ -120,6 +120,9 @@ const HUMAN_SUPPORT_BODY =
 const STRUCTURED_STUDY_BODY =
   'If you ask for an explicit Bible study — for example “Help me study forgiveness” or “Give me a Bible study on the Sabbath” — Buddy may reply with a Scripture-first study outline: theme, key King James passages, how they connect, and short reflection prompts. Ordinary questions like “What is the Sabbath?” stay conversational. Prayer, grief, and medical concerns still use their normal care paths. Structured study quotes retrieved Scripture; it does not invent verses or by itself change doctrine. If there is not enough retrieved Scripture for a study outline, Buddy answers in normal conversation instead.';
 
+const WORD_STUDY_SOURCES_BODY =
+  'When a word study shows what a Hebrew, Aramaic, or Greek word means, that short definition is a STEP Bible lexicon gloss. Hebrew and Aramaic glosses come from STEP Bible TBESH. Greek glosses come from STEP Bible TBESG. Both are used under Creative Commons Attribution 4.0 (CC BY 4.0). Credit: STEP Bible, https://www.STEPBible.org. Source data: https://stepbible.github.io/STEPBible-Data. The gloss is quoted as published. If Buddy adds an explanation, that explanation is commentary, not a replacement for the STEP Bible gloss. If STEP has no entry for a word, the study shows no definition for it. An older Strong\'s dictionary digitized by Open Scriptures (Copyright 2009 Greek and 2010 Hebrew, CC BY-SA) remains in the app data as a backup reference and is not the definition you see. Credit: Open Scriptures, https://github.com/openscriptures/strongs. James Strong\'s printed dictionaries (Greek 1890, Hebrew 1894) are in the public domain; the CC BY-SA terms apply to the Open Scriptures digital edition. The Hebrew and Aramaic text and morphology are the Open Scriptures Hebrew Bible (CC BY 4.0). The Greek text, morphology, and Strong\'s numbers are the Nestle 1904 edition (CC0) from biblicalhumanities.org.';
+
 function ensureSeedArticlesPresent(doc) {
   let changed = false;
   if (!doc.articles) doc.articles = [];
@@ -285,6 +288,16 @@ function seedArticles() {
       category: 'features',
       tags: ['faq', 'bible', 'study'],
       body: STRUCTURED_STUDY_BODY,
+      version: 1,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'word-study-sources',
+      title: 'Where do word-study definitions come from?',
+      category: 'features',
+      tags: ['faq', 'bible', 'sources', 'hebrew', 'greek'],
+      body: WORD_STUDY_SOURCES_BODY,
       version: 1,
       createdAt: now,
       updatedAt: now,

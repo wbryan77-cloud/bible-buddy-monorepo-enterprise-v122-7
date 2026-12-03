@@ -27,6 +27,7 @@ const { buildFinalityComposerInstruction } = require('./doctrineFinalityMode');
 const { buildCorrectionPromptAppendix } = require('./doctrineCorrectionMemory');
 const { getUserAnswerPreferences } = require('./userCorrectionMemory');
 const { buildTruthClassificationGuidance } = require('./truthClassificationGuidance');
+const { lexiconComposerInstruction } = require('./stepLexicon');
 
 const SPECIFICITY_HINT =
   'Prefer specific details from the thread over general summaries. Use the user\'s wording where natural — not as a fixed opening template.';
@@ -232,6 +233,10 @@ function buildComposerSystemPrompt({
   }
   // CERTIFICATION_V6 Gate 2 — do not invent remembered facts outside evidence.
   composerBlock = `${composerBlock}\n\nMEMORY HONESTY:\n- If the user asks what marker/fact they asked you to remember, use explicitRememberPins or conversationHistory only.\n- If it is not present, say you do not have that marker — never invent one from a recent filler turn.`;
+  const lexiconBlock = lexiconComposerInstruction(evidencePack);
+  if (lexiconBlock) {
+    composerBlock = `${composerBlock}\n\n${lexiconBlock}`;
+  }
   const evidenceJson = JSON.stringify({
     ...evidenceSlice,
     explicitRememberPins: evidencePack.explicitRememberPins || [],

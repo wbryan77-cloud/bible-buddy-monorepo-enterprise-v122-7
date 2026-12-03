@@ -13,8 +13,12 @@
  *     Leningrad Codex base text, CC BY 4.0.
  *   - Greek: Nestle 1904 GNT with morphology/lemma/Strong's numbers
  *     (biblicalhumanities.org), CC0.
- *   - Glosses: digitized Strong's Hebrew/Greek dictionaries (1894/1890),
- *     CC BY-SA.
+ *   - Word meanings: STEP Bible TBESH / TBESG short Gloss fields, CC BY 4.0.
+ *     See data/original-language/step-lexicons/LICENSE.md.
+ *
+ * The Open Scriptures Strong's files remain in data/original-language/strongs/
+ * as an unmodified backup. This module does not read them and does not
+ * substitute them when STEP has no gloss.
  *
  * This module NEVER invents a token, lemma, morphology code, Strong's
  * number, or gloss. Where the source data does not cover something, the
@@ -35,11 +39,21 @@ const path = require('path');
 const { parseScriptureRef } = require('./scriptureReferenceNormalizer');
 const { getPassage: getKjvPassage } = require('./bibleTextProvider');
 const { buildTopicWitnessRegistry, findTopicMatchesForReference } = require('./topicWitnessRegistry');
+const {
+  lookupStepEntry,
+  normalizeStrongsId,
+  getStepLexiconStatus,
+  STEP_LEXICON_USE_RULE,
+  STEP_ATTRIBUTION,
+} = require('./stepLexicon');
 
 const HEBREW_ROOT = path.join(__dirname, '..', 'data', 'original-language', 'hebrew-aramaic', 'raw');
 const GREEK_CSV_PATH = path.join(__dirname, '..', 'data', 'original-language', 'greek', 'raw', 'Nestle1904.csv');
-const STRONGS_HEBREW_PATH = path.join(__dirname, '..', 'data', 'original-language', 'strongs', 'strongs-hebrew-dictionary.js');
-const STRONGS_GREEK_PATH = path.join(__dirname, '..', 'data', 'original-language', 'strongs', 'strongs-greek-dictionary.js');
+
+const PROVENANCE_HEBREW = 'Open Scriptures Hebrew Bible (Westminster Leningrad Codex, CC BY 4.0, https://github.com/openscriptures/morphhb). Word meanings: STEP Bible TBESH glosses, CC BY 4.0, STEP Bible https://www.STEPBible.org (source: https://stepbible.github.io/STEPBible-Data). Strong\'s Hebrew dictionary digitized by Open Scriptures (CC BY-SA, https://github.com/openscriptures/strongs) is kept as a backup and is not the definition shown here.';
+const PROVENANCE_GREEK = 'Nestle 1904 Greek New Testament morphology, lemma, and Strong\'s numbers (biblicalhumanities.org, CC0). Word meanings: STEP Bible TBESG glosses, CC BY 4.0, STEP Bible https://www.STEPBible.org (source: https://stepbible.github.io/STEPBible-Data). Strong\'s Greek dictionary digitized by Open Scriptures (CC BY-SA, https://github.com/openscriptures/strongs) is kept as a backup and is not the definition shown here.';
+const SOURCE_DATASET_HEBREW = 'Open Scriptures Hebrew Bible morphology (CC BY 4.0); word meaning from STEP Bible TBESH gloss (CC BY 4.0)';
+const SOURCE_DATASET_GREEK = 'Nestle 1904 GNT morphology/lemma/Strong\'s numbers (biblicalhumanities.org, CC0); word meaning from STEP Bible TBESG gloss (CC BY 4.0)';
 
 // Full lowercase book name (as produced by scriptureReferenceNormalizer) ->
 // OSHB OSIS file id. Only the 39 protocanonical OT books — no guessing.
@@ -65,17 +79,6 @@ const NT_BOOK_TO_N1904 = {
   '1 john': '1John', '2 john': '2John', '3 john': '3John', jude: 'Jude', revelation: 'Rev',
   revelations: 'Rev', 'the revelation': 'Rev',
 };
-
-let strongsHebrew = null;
-let strongsGreek = null;
-function loadStrongs() {
-  if (!strongsHebrew) {
-    try { strongsHebrew = require(STRONGS_HEBREW_PATH); } catch (_) { strongsHebrew = {}; }
-  }
-  if (!strongsGreek) {
-    try { strongsGreek = require(STRONGS_GREEK_PATH); } catch (_) { strongsGreek = {}; }
-  }
-}
 
 // One parsed-book cache entry per OT book:
 //   { hebrewVerses: Map<'Gen.1.1', [{surface,lemma,morph,language}]>,
@@ -193,49 +196,24 @@ function resolveLanguageAndKey(parsed) {
 }
 
 /**
- * Strong's `kjv_def` is the dictionary's own complete list of every English
- * word/phrase the KJV translators used for this lemma somewhere in
- * Scripture (e.g. H430 "Elohim" legitimately includes "angels" because
- * Psalm 8:5 KJV renders it that way) — it is authoritative, not an error,
- * but showing the entire list for every token makes a word-by-word literal
- * rendering unreadable. This deterministically takes only the first listed
- * rendering (Strong's own dictionary ordering) for the compact gloss, while
- * `fullDefinition`/the caller-visible full `kjv_def` list is preserved
- * unabridged for anyone who wants the complete entry. This is a string
- * truncation of vendored data, never an invented or AI-selected word.
+ * Reader-facing definition for one source token.
+ * OSHB lemmas look like "1254 a" or "b/7225". Nestle strong's look like
+ * "1510&5707" (lexical number, then a morphology code that is not a second
+ * lexicon entry). STEP is keyed by extended Strong's numbers. A miss leaves
+ * the gloss empty; Strong's text is not filled in.
  */
-function primaryGlossFrom(kjvDef) {
-  if (!kjvDef) return null;
-  const firstSegment = String(kjvDef).split(',')[0];
-  return firstSegment
-    .replace(/\[idiom\]/gi, '')
-    .replace(/\([^)]*\)/g, '')
-    .replace(/[.;:]+\s*$/, '')
-    .replace(/\s+/g, ' ')
-    .trim() || null;
-}
-
-function strongsLookup(strongsRaw, language) {
-  loadStrongs();
-  if (!strongsRaw) return null;
-  // OSHB lemma field format: "1254 a" (number + optional disambiguation
-  // letter) or compound forms like "b/7225" (prefix morpheme + number).
-  // Nestle1904 strongs field format: "1510&5707" (main number & TVM number).
-  const firstToken = String(strongsRaw).split('&')[0].split('/').pop().trim();
-  const numeric = firstToken.match(/\d+/);
-  if (!numeric) return null;
-  const num = numeric[0];
-  const key = language === 'GREEK' ? `G${num}` : `H${num.padStart(4, '0')}`;
-  const dict = language === 'GREEK' ? strongsGreek : strongsHebrew;
-  const entry = dict[key] || dict[`H${num}`] || dict[`G${num}`];
-  if (!entry) return null;
+function defineToken(strongsRaw, language) {
+  const normalized = normalizeStrongsId(strongsRaw, language);
+  const step = lookupStepEntry(strongsRaw, language);
   return {
-    strongsNumber: key,
-    lemma: entry.lemma || null,
-    transliteration: entry.xlit || entry.translit || null,
-    literalGloss: primaryGlossFrom(entry.kjv_def) || entry.strongs_def || null,
-    allKjvRenderings: entry.kjv_def || null,
-    fullDefinition: entry.strongs_def || null,
+    strongsNumber: step ? step.eStrong : (normalized ? normalized.id : null),
+    lemma: step ? step.lexicalForm : null,
+    transliteration: step ? step.transliteration : null,
+    literalGloss: step ? step.gloss : null,
+    glossSource: step ? 'STEP' : null,
+    glossLexicon: step ? step.lexicon : null,
+    glossAttribution: step ? `${step.attribution} (${step.license})` : null,
+    glossAttributionUrl: step ? step.attributionUrl : null,
   };
 }
 
@@ -329,27 +307,33 @@ async function getPassageStudy({ reference = '', baselineTranslation = 'KJV' } =
     ? 'MIXED_HEBREW_ARAMAIC'
     : (rawTokens[0] && rawTokens[0].language) || null;
 
+  const stepStatus = getStepLexiconStatus();
+  if (stepStatus.loadError) {
+    limitations.push(`STEP Bible lexicon failed to load (${stepStatus.loadError}). No word meaning was invented, and Strong's was not substituted.`);
+  }
+
   const tokens = rawTokens.map((t) => {
-    const strongsInfo = strongsLookup(t.strongs || t.lemma, t.language);
+    const definition = defineToken(t.strongs || t.lemma, t.language);
     return {
       surface: t.surfaceWithPunctuation || t.surface,
-      lemma: (strongsInfo && strongsInfo.lemma) || t.lemma,
-      transliteration: strongsInfo ? strongsInfo.transliteration : null,
-      strongs: strongsInfo ? strongsInfo.strongsNumber : (t.strongs || null),
+      lemma: definition.lemma || t.lemma,
+      transliteration: definition.transliteration,
+      strongs: definition.strongsNumber || t.strongs || null,
       morphology: t.morph,
       grammaticalRole: t.morph,
-      literalGloss: strongsInfo ? strongsInfo.literalGloss : null,
-      allKjvRenderings: strongsInfo ? strongsInfo.allKjvRenderings : null,
-      sourceDataset: t.language === 'GREEK'
-        ? 'Nestle 1904 GNT morphology/lemma/Strong\'s (biblicalhumanities.org, CC0) + Strong\'s Greek Dictionary (Open Scriptures, CC BY-SA)'
-        : `Open Scriptures Hebrew Bible morphology (CC BY 4.0) + Strong's Hebrew/Aramaic Dictionary (Open Scriptures, CC BY-SA)`,
+      literalGloss: definition.literalGloss,
+      glossSource: definition.glossSource,
+      glossLexicon: definition.glossLexicon,
+      glossAttribution: definition.glossAttribution,
+      glossAttributionUrl: definition.glossAttributionUrl,
+      sourceDataset: t.language === 'GREEK' ? SOURCE_DATASET_GREEK : SOURCE_DATASET_HEBREW,
       language: t.language,
     };
   });
 
   const missingGloss = tokens.filter((t) => !t.literalGloss).length;
   if (tokens.length && missingGloss > 0) {
-    limitations.push(`${missingGloss} of ${tokens.length} token(s) had no Strong's dictionary match — those tokens show the source lemma/morphology only, with no invented gloss.`);
+    limitations.push(`${missingGloss} of ${tokens.length} token(s) had no STEP Bible lexicon gloss — those tokens show the source form and morphology only. No gloss was invented, and Strong's was not substituted.`);
   }
 
   const literalRendering = tokens.length
@@ -392,9 +376,10 @@ async function getPassageStudy({ reference = '', baselineTranslation = 'KJV' } =
     textualNotes: sourceLanguage === 'MIXED_HEBREW_ARAMAIC'
       ? ['This verse contains both Hebrew and Aramaic tokens (marked per-word above); see the Book of Daniel/Ezra Aramaic sections.']
       : [],
-    provenance: resolved.testament === 'OLD'
-      ? 'Open Scriptures Hebrew Bible (Westminster Leningrad Codex, CC BY 4.0) + Strong\'s Hebrew/Aramaic Dictionary (CC BY-SA)'
-      : 'Nestle 1904 Greek New Testament morphology/lemma/Strong\'s (biblicalhumanities.org, CC0) + Strong\'s Greek Dictionary (CC BY-SA)',
+    provenance: resolved.testament === 'OLD' ? PROVENANCE_HEBREW : PROVENANCE_GREEK,
+    definitionSource: 'STEP',
+    lexiconUseRule: STEP_LEXICON_USE_RULE,
+    stepAttribution: STEP_ATTRIBUTION,
     confidence: tokens.length ? (missingGloss === 0 ? 'high' : 'medium') : 'none',
     limitations,
     primaryWitness,

@@ -136,12 +136,16 @@ async function attachVerifiedLessonPacketToEvidencePack(evidencePack, message = 
               morphology: t.morphology,
               strongs: t.strongs,
               literalGloss: t.literalGloss,
+              glossSource: t.glossSource || null,
+              glossAttribution: t.glossAttribution || null,
               transliteration: t.transliteration,
             })),
             provenance: study.provenance || null,
             limitations: study.limitations || [],
+            definitionSource: 'STEP',
+            lexiconUseRule: study.lexiconUseRule || null,
             authorityNote:
-              'Original-language support is bounded and secondary to full Scripture context; it does not silently override doctrine.',
+              'Original-language support is bounded and secondary to full Scripture context; it does not silently override doctrine. STEP Bible glosses in literalGloss are the lexicon definition and must be quoted verbatim. Any other wording is commentary, not the lexicon.',
           };
           packet.languageEvidence = [bounded];
           packet.languageStatus = 'ATTACHED_BOUNDED';
