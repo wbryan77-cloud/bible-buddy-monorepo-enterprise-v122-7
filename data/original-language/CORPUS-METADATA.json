@@ -46,7 +46,9 @@
       "license": "CC BY-SA (per in-file header comment: \"Copyright 2010, Open Scriptures. CC-BY-SA. Derived from XML.\"). No standalone LICENSE.md file exists in the source repository at the time of this fetch; this citation is the file's own header, preserved verbatim as provenance.",
       "commercialUsePermitted": true,
       "localPath": "data/original-language/strongs/strongs-hebrew-dictionary.js",
-      "format": "CommonJS module exporting an object keyed by Strong's number, fields: lemma, xlit, pron, derivation, strongs_def, kjv_def"
+      "format": "CommonJS module exporting an object keyed by Strong's number, fields: lemma, xlit, pron, derivation, strongs_def, kjv_def",
+      "readerFacingDefinitions": false,
+      "role": "Unmodified backup reference. services/originalLanguageProvider.js does not read this file for the definitions shown to readers or passed to the companion."
     },
     {
       "id": "STRONGS_GREEK",
@@ -56,13 +58,64 @@
       "license": "CC BY-SA (per in-file header comment: \"Copyright 2009, Open Scriptures. CC-BY-SA. Derived from XML.\").",
       "commercialUsePermitted": true,
       "localPath": "data/original-language/strongs/strongs-greek-dictionary.js",
-      "format": "CommonJS module exporting an object keyed by Strong's number, fields: lemma, translit, derivation, strongs_def, kjv_def"
+      "format": "CommonJS module exporting an object keyed by Strong's number, fields: lemma, translit, derivation, strongs_def, kjv_def",
+      "readerFacingDefinitions": false,
+      "role": "Unmodified backup reference. services/originalLanguageProvider.js does not read this file for the definitions shown to readers or passed to the companion."
+    },
+    {
+      "id": "STEP_TBESH",
+      "name": "STEP Bible TBESH — Translators Brief lexicon of Extended Strongs for Hebrew (Gloss extract)",
+      "coverage": "Hebrew and Aramaic extended Strong's numbers used by the Open Scriptures Hebrew Bible, including lettered homographs such as H1254a",
+      "sourceRepo": "https://github.com/STEPBible/STEPBible-Data",
+      "sourceCommitFetched": "5de0a47f35f0fc13dfe1430d104e5db8a4285f9c",
+      "sourceCommitDate": "2026-11-02",
+      "sourceFile": "Lexicons/TBESH - Translators Brief lexicon of Extended Strongs for Hebrew - STEPBible.org CC BY.txt",
+      "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+      "licenseText": "Credit STEP Bible, linked to https://www.STEPBible.org. Also attribute to Tyndale House and STEPBible.org, with a link to https://stepbible.github.io/STEPBible-Data. See data/original-language/step-lexicons/LICENSE.md.",
+      "commercialUsePermitted": true,
+      "localPath": "data/original-language/step-lexicons/TBESH-hebrew.tsv",
+      "format": "TSV columns: eStrong, dStrong, uStrong, lexicalForm, transliteration, morph, gloss",
+      "fieldsIncluded": ["eStrong", "dStrong", "uStrong", "lexicalForm", "transliteration", "morph", "gloss"],
+      "fieldsExcluded": [
+        {
+          "field": "Meaning",
+          "reason": "TBESH header: longer definitions are based on Abridged BDB by Online Bible (copyright Larry Pierce) and require Online Bible permission before use. They also refer to Green's CLBL and TWOT. Not shipped and not displayed."
+        }
+      ],
+      "readerFacingDefinitions": true,
+      "attribution": "STEP Bible",
+      "attributionUrl": "https://www.STEPBible.org"
+    },
+    {
+      "id": "STEP_TBESG",
+      "name": "STEP Bible TBESG — Translators Brief lexicon of Extended Strongs for Greek (Gloss extract)",
+      "coverage": "Greek extended Strong's numbers, including the Nestle 1904 numbers used for the New Testament",
+      "sourceRepo": "https://github.com/STEPBible/STEPBible-Data",
+      "sourceCommitFetched": "5de0a47f35f0fc13dfe1430d104e5db8a4285f9c",
+      "sourceCommitDate": "2026-11-02",
+      "sourceFile": "Lexicons/TBESG - Translators Brief lexicon of Extended Strongs for Greek - STEPBible.org CC BY.txt",
+      "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+      "licenseText": "Credit STEP Bible, linked to https://www.STEPBible.org. Also attribute to Tyndale House and STEPBible.org, with a link to https://stepbible.github.io/STEPBible-Data. See data/original-language/step-lexicons/LICENSE.md.",
+      "commercialUsePermitted": true,
+      "localPath": "data/original-language/step-lexicons/TBESG-greek.tsv",
+      "format": "TSV columns: eStrong, dStrong, uStrong, lexicalForm, transliteration, morph, gloss",
+      "fieldsIncluded": ["eStrong", "dStrong", "uStrong", "lexicalForm", "transliteration", "morph", "gloss"],
+      "fieldsExcluded": [
+        {
+          "field": "Abbott-Smith / Middle Liddell Meaning",
+          "reason": "The STEP file marks this long column CC BY 4.0. Abbott-Smith (1922) is public domain, and its markup project says the lexicon text is public domain. Some gaps are filled from Middle Liddell via Perseus. The column is omitted so the reader-facing definition is the Tyndale Gloss only and the long prose is not available for a model to rewrite. Recorded in step-lexicons/LICENSE.md."
+        }
+      ],
+      "readerFacingDefinitions": true,
+      "attribution": "STEP Bible",
+      "attributionUrl": "https://www.STEPBible.org"
     }
   ],
   "governanceNotes": [
     "No dataset in this import was AI-generated. All lemma, morphology, Strong's-number, and gloss data trace to the named human scholarly sources above.",
+    "Reader-facing word meanings are STEP Bible glosses (CC BY 4.0), keyed by Strong's and extended Strong's numbers. The Open Scriptures Strong's files are retained unmodified and are not substituted when STEP has no entry.",
     "The Latin Vulgate was NOT imported in this batch (no validated open dataset located under the time available); it remains a documented gap, not a fabricated substitute. See docs/alpha/phase6-knowledge-<timestamp>/ report for this blocker.",
     "The Septuagint (LXX) was NOT imported in this batch for the same reason and is documented as a gap, not fabricated.",
-    "services/originalLanguageProvider.js is the only production consumer of these files. It never calls an LLM to invent tokens, lemmas, morphology, or Strong's numbers — only to phrase an already source-grounded explanation, and only where implemented."
+    "services/originalLanguageProvider.js reads the morphology files and the STEP gloss extracts. It does not call an LLM, and it does not read the Strong's dictionary files when building a word study."
   ]
 }

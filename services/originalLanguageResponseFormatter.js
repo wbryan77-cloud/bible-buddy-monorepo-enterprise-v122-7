@@ -41,9 +41,12 @@ function formatOriginalLanguageReply(study) {
   lines.push('');
   lines.push(`Transliteration: ${study.tokens.map((t) => t.transliteration || '—').join(' ')}`);
   lines.push('');
-  lines.push(`Word-by-word literal gloss:`);
+  lines.push(`Word-by-word literal gloss (STEP Bible):`);
   study.tokens.forEach((t) => {
-    lines.push(`  ${t.surface} (${t.lemma || '—'}, ${t.morphology}, ${t.strongs || 'no Strong\'s match'}) — ${t.literalGloss || 'no dictionary gloss available'}`);
+    const gloss = t.literalGloss
+      ? `${t.literalGloss} [${t.glossAttribution || 'STEP Bible (CC BY 4.0)'}]`
+      : 'no dictionary gloss available';
+    lines.push(`  ${t.surface} (${t.lemma || '—'}, ${t.morphology}, ${t.strongs || 'no Strong\'s number'}) — ${gloss}`);
   });
   lines.push('');
   lines.push(study.literalRendering || 'Literal study rendering unavailable.');
