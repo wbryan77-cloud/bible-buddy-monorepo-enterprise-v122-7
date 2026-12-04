@@ -143,8 +143,29 @@ async function main() {
   });
   assert.ok(!plainPrompt.includes('LEXICON DEFINITIONS (binding)'));
 
+  const strongsNotice = [
+    "Strong's Hebrew and Greek Dictionary Data",
+    '',
+    'Original works by James Strong (Greek, 1890; Hebrew, 1894), public domain in the United States.',
+    '',
+    'Digital edition © 2009–2010 Open Scriptures, licensed under Creative Commons Attribution-ShareAlike (CC BY-SA; version unspecified in the upstream source).',
+    '',
+    'Digitization, editing, corrections and transliteration contributions credited to Ulrik Petersen, David Instone-Brewer and David Troidl, as identified in the original source files.',
+    '',
+    'Source: https://github.com/openscriptures/strongs',
+    '',
+    "Dictionary excerpts are identified as such. KUMFTA's independent study commentary is distinguished from the original dictionary entries.",
+    '',
+    'The applicable third-party license governs the dictionary material. No endorsement of KUMFTA by the original contributors is implied.',
+    '',
+    'The exact Creative Commons license version for the Open Scriptures digital edition is under review.',
+  ].join('\n');
+  const creditsDoc = fs.readFileSync(path.join(ROOT, 'data/original-language/CREDITS.md'), 'utf8');
+  assert.ok(creditsDoc.includes(strongsNotice), 'CREDITS.md contains the approved Strong\'s notice');
+
   const credits = getArticle('word-study-sources');
   assert.ok(credits, 'help center credits article');
+  assert.ok(credits.body.includes(strongsNotice), 'help center contains the approved Strong\'s notice');
   assert.ok(credits.body.includes('STEP Bible'));
   assert.ok(credits.body.includes('https://www.STEPBible.org'));
   assert.ok(credits.body.includes('CC BY 4.0'));
