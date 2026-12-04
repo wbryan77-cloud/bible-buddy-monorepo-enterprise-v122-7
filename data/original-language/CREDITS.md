@@ -21,15 +21,20 @@ The longer TBESH Meaning column is not included. STEP says those definitions are
 - **Hebrew and Aramaic text and morphology:** Open Scriptures Hebrew Bible, based on the Westminster Leningrad Codex. CC BY 4.0. Credit: "Original work of the Open Scriptures Hebrew Bible available at https://github.com/openscriptures/morphhb". Local files: `data/original-language/hebrew-aramaic/raw/`.
 - **Greek text, morphology, lemma, and Strong's numbers:** Nestle 1904 Greek New Testament, biblicalhumanities.org, CC0. Local files: `data/original-language/greek/raw/`.
 
-## Strong's dictionaries (backup, not the definition readers see)
+## Strong's Hebrew and Greek Dictionary Data
 
-**Open Scriptures** digital edition of Strong's dictionaries. The in-file notice says CC BY-SA and does not name a 3.0 or 4.0 version.
+Original works by James Strong (Greek, 1890; Hebrew, 1894), public domain in the United States.
 
-- Hebrew: Copyright 2010, Open Scriptures. CC-BY-SA. Editing and Unicode transliterations by David Troidl, from work by David Instone-Brewer.
-- Greek: Copyright 2009, Open Scriptures. CC-BY-SA. XML prepared by Ulrik Petersen.
-- Source: https://github.com/openscriptures/strongs
-- Local files (unmodified): `data/original-language/strongs/`
-- James Strong's printed dictionaries (Greek 1890, Hebrew 1894) are in the public domain. The CC BY-SA terms apply to this digital edition.
-- License links, because the files do not name a version: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/legalcode) and [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en).
+Digital edition © 2009–2010 Open Scriptures, licensed under Creative Commons Attribution-ShareAlike (CC BY-SA; version unspecified in the upstream source).
 
-These files are kept so the edition remains available. Reader-facing word meanings are the STEP glosses above, not these dictionary entries.
+Digitization, editing, corrections and transliteration contributions credited to Ulrik Petersen, David Instone-Brewer and David Troidl, as identified in the original source files.
+
+Source: https://github.com/openscriptures/strongs
+
+Dictionary excerpts are identified as such. KUMFTA's independent study commentary is distinguished from the original dictionary entries.
+
+The applicable third-party license governs the dictionary material. No endorsement of KUMFTA by the original contributors is implied.
+
+The exact Creative Commons license version for the Open Scriptures digital edition is under review.
+
+Local files (unmodified): `data/original-language/strongs/`. These files are kept so the edition remains available. Reader-facing word meanings are the STEP glosses above, not these dictionary entries.

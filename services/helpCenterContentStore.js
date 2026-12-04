@@ -120,8 +120,26 @@ const HUMAN_SUPPORT_BODY =
 const STRUCTURED_STUDY_BODY =
   'If you ask for an explicit Bible study — for example “Help me study forgiveness” or “Give me a Bible study on the Sabbath” — Buddy may reply with a Scripture-first study outline: theme, key King James passages, how they connect, and short reflection prompts. Ordinary questions like “What is the Sabbath?” stay conversational. Prayer, grief, and medical concerns still use their normal care paths. Structured study quotes retrieved Scripture; it does not invent verses or by itself change doctrine. If there is not enough retrieved Scripture for a study outline, Buddy answers in normal conversation instead.';
 
+const STRONGS_HEBREW_GREEK_DICTIONARY_NOTICE = `Strong's Hebrew and Greek Dictionary Data
+
+Original works by James Strong (Greek, 1890; Hebrew, 1894), public domain in the United States.
+
+Digital edition © 2009–2010 Open Scriptures, licensed under Creative Commons Attribution-ShareAlike (CC BY-SA; version unspecified in the upstream source).
+
+Digitization, editing, corrections and transliteration contributions credited to Ulrik Petersen, David Instone-Brewer and David Troidl, as identified in the original source files.
+
+Source: https://github.com/openscriptures/strongs
+
+Dictionary excerpts are identified as such. KUMFTA's independent study commentary is distinguished from the original dictionary entries.
+
+The applicable third-party license governs the dictionary material. No endorsement of KUMFTA by the original contributors is implied.
+
+The exact Creative Commons license version for the Open Scriptures digital edition is under review.`;
+
 const WORD_STUDY_SOURCES_BODY =
-  'When a word study shows what a Hebrew, Aramaic, or Greek word means, that short definition is a STEP Bible lexicon gloss. Hebrew and Aramaic glosses come from STEP Bible TBESH. Greek glosses come from STEP Bible TBESG. Both are used under Creative Commons Attribution 4.0 (CC BY 4.0). Credit: STEP Bible, https://www.STEPBible.org. Source data: https://stepbible.github.io/STEPBible-Data. The gloss is quoted as published. If Buddy adds an explanation, that explanation is commentary, not a replacement for the STEP Bible gloss. If STEP has no entry for a word, the study shows no definition for it. An older Strong\'s dictionary digitized by Open Scriptures (Copyright 2009 Greek and 2010 Hebrew, CC BY-SA) remains in the app data as a backup reference and is not the definition you see. Credit: Open Scriptures, https://github.com/openscriptures/strongs. James Strong\'s printed dictionaries (Greek 1890, Hebrew 1894) are in the public domain; the CC BY-SA terms apply to the Open Scriptures digital edition. The Hebrew and Aramaic text and morphology are the Open Scriptures Hebrew Bible (CC BY 4.0). The Greek text, morphology, and Strong\'s numbers are the Nestle 1904 edition (CC0) from biblicalhumanities.org.';
+  'When a word study shows what a Hebrew, Aramaic, or Greek word means, that short definition is a STEP Bible lexicon gloss. Hebrew and Aramaic glosses come from STEP Bible TBESH. Greek glosses come from STEP Bible TBESG. Both are used under Creative Commons Attribution 4.0 (CC BY 4.0). Credit: STEP Bible, https://www.STEPBible.org. Source data: https://stepbible.github.io/STEPBible-Data. The gloss is quoted as published. If Buddy adds an explanation, that explanation is commentary, not a replacement for the STEP Bible gloss. If STEP has no entry for a word, the study shows no definition for it.\n\n'
+  + STRONGS_HEBREW_GREEK_DICTIONARY_NOTICE
+  + '\n\nThe Hebrew and Aramaic text and morphology are the Open Scriptures Hebrew Bible (CC BY 4.0). The Greek text, morphology, and Strong\'s numbers are the Nestle 1904 edition (CC0) from biblicalhumanities.org.';
 
 function ensureSeedArticlesPresent(doc) {
   let changed = false;
@@ -190,6 +208,15 @@ function repairKnownDocumentationOverclaims(doc) {
       const body = String(article.body || '');
       if (!body.trim() || !/does not offer phone/i.test(body)) {
         article.body = HUMAN_SUPPORT_BODY;
+        article.updatedAt = new Date().toISOString();
+        article.version = Number(article.version || 1) + 1;
+        changed = true;
+      }
+    }
+    if (article.id === 'word-study-sources') {
+      const body = String(article.body || '');
+      if (!body.includes(STRONGS_HEBREW_GREEK_DICTIONARY_NOTICE)) {
+        article.body = WORD_STUDY_SOURCES_BODY;
         article.updatedAt = new Date().toISOString();
         article.version = Number(article.version || 1) + 1;
         changed = true;
@@ -334,6 +361,9 @@ function needsDocumentationRepair(doc) {
       return true;
     }
     if (a.id === 'how-do-i-contact-a-person' && !/does not offer phone/i.test(body)) {
+      return true;
+    }
+    if (a.id === 'word-study-sources' && !body.includes(STRONGS_HEBREW_GREEK_DICTIONARY_NOTICE)) {
       return true;
     }
     return false;
