@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /alpha
+Disallow: /alpha-test
+Disallow: /api/
+Disallow: /health
+Disallow: /selftest
+Disallow: /beta
+Disallow: /chat.html
+Disallow: /lab.html
+
+# Enable at public launch (see SEO-LAUNCH-GATE in public/index.html):
+# Sitemap: https://bible-buddy-monorepo-enterprise-v122-7.onrender.com/sitemap.xml
