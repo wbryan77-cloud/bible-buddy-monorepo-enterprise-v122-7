@@ -1,0 +1,12 @@
+# robots.txt is not access control. Admin, API, lab and beta routes must stay protected server-side.
+# Pages that carry a noindex meta tag (index, beta, chat, lab) are intentionally NOT disallowed so crawlers can see the directive.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /alpha
+Disallow: /alpha-test
+Disallow: /api/
+Disallow: /health
+Disallow: /selftest
+
+# Sitemap: add at public launch only (see SEO-LAUNCH-GATE in public/index.html).
