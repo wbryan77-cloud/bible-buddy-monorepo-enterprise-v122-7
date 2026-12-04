@@ -1,3 +1,5 @@
+# robots.txt is not access control. Admin, API, lab and beta routes must stay protected server-side.
+# Pages that carry a noindex meta tag (index, beta, chat, lab) are intentionally NOT disallowed so crawlers can see the directive.
 User-agent: *
 Allow: /
 Disallow: /admin
@@ -6,9 +8,5 @@ Disallow: /alpha-test
 Disallow: /api/
 Disallow: /health
 Disallow: /selftest
-Disallow: /beta
-Disallow: /chat.html
-Disallow: /lab.html
 
-# Enable at public launch (see SEO-LAUNCH-GATE in public/index.html):
-# Sitemap: https://bible-buddy-monorepo-enterprise-v122-7.onrender.com/sitemap.xml
+# Sitemap: add at public launch only (see SEO-LAUNCH-GATE in public/index.html).
