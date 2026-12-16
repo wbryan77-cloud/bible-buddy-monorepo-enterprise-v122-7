@@ -1,0 +1,95 @@
+Upstream license text for the STEP Bible lexicon extract used by KUMFTA.
+
+Source repository: https://github.com/STEPBible/STEPBible-Data
+Pinned commit: 5de0a47f35f0fc13dfe1430d104e5db8a4285f9c
+Commit date: 2026-11-02
+Commit subject: Licence summary clarified
+This commit is the tip of master at the time of this extract.
+README: https://github.com/STEPBible/STEPBible-Data/blob/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/README.md
+Hebrew file: Lexicons/TBESH - Translators Brief lexicon of Extended Strongs for Hebrew - STEPBible.org CC BY.txt
+Greek file: Lexicons/TBESG - Translators Brief lexicon of Extended Strongs for Greek - STEPBible.org CC BY.txt
+
+The blocks below are copied from that commit. A leading UTF-8 BOM on the lexicon files is not repeated. KUMFTA's own notes are only these headings. The Creative Commons Attribution 4.0 International legal code named by the text is stored beside this file as CC-BY-4.0-legalcode.txt
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+===== README license summary (lines 1-17) =====
+# STEPBible Data Repository  **CC BY 4.0**  
+Data created initially by [Tyndale House Cambridge](www.tyndalehouse.com) now curated by [www.STEPBible.org](www.STEPBible.org)  
+(The [code for wwww.STEPBible.org](https://github.com/STEPBible/step) is also on an open licence)
+
+# This licence allows...  
+This public licence allows you to:   
+* **Include any part of STEPBible-Data in any software or publications** without requesting permission    
+  (Though we'd love to hear from you about your project when you make it available.)  
+* **Make changes to the data and record the differences**   
+  You can make corrections or report possible errors to be checked at STEPBibleATgmail.com   
+  Any changes made to data should be recorded and made available to subsequent users.   
+* **Refer others to this repository as the source of the data.**   
+  Updates or corrections are easier to implement when the data is distributed from a single source.  
+  You are welcome to make a mirror, so long as it is kept up-to-date and has a link back here.   
+  
+And you should:   
+* **Credit it** to "STEP Bible" linked to www.STEPBible.org    
+
+===== TBESH title, licence box, Gloss note, and Meaning warning =====
+Lines 1-20:
+TBESH - Translators Brief lexicon of Extended Strongs for Hebrew - STEPBible.org CC BY
+See also
+TFBDB - Translators Formatted full BDB lexicon - STEPBible.org CC BY (not yet available)
+========================================================
+Extended Strongs for Hebrew is backward compatible with original Strong and extended to include all entries in BDB (compatible with OpenScriptures) and all prefixes, suffixes, personal pronoun endings and punctuation (as tagged in Tyndale House texts) 
+The Brief lexicon is based on Abridged BDB by Online Bible, and edited to conform with the extended Strongs. This is provided  for guidence only. Permission should be gained from Online Bible before these definitions are applied in any project. 
+The Full lexicon is edited from the Full BDB by Tyndale House, formatted to make it easy to read, with expansion of abbreviations and revealing bibliographic details on hover. 
+
+	==============================================================												
+	Data created by www.STEPBible.org based on work at Tyndale House Cambridge (CC BY 4.0)												
+	==============================================================												
+	This licence allows you to:												
+	* Include any part of this data in software or publications and send it to AI servers  without requesting permission 												
+	* Download the data and reformat it for your application												
+	* Send any proposed corrections to STEPBible@Gmail.com to be verified 												
+	  (You MAY make changes yourself, but you should include a note of changes that can be viewed by those who use your new data)												
+	* Attribute the data to Tyndale House and STEPBible.org, and include a link to STEPBible.github.io/STEPBible-Data as the source of this data. 												
+	 Please do not post copies of this data file elsewhere, so that this remains the single up-to-date source"												
+	* We'd love to hear about your project and add it to our Partners Page when you make it available. Email us at STEPBible@Gmail.com.												
+	==============================================================												
+
+Line 30 (Gloss field):
+Gloss	These were created by Tyndale scholars
+
+Lines 48-50 (Meaning field):
+Meaning	These are based on the Abridged BDB by Online Bible,  © Larry Pierce of OnlineBible.net <olbsupport@onlinebible.net>. They are for guidance only. Permission should be gained from Online Bible before these are applied in any project. 
+	These definitions refer to J. Green's A Concise Lexicon of the Biblical Languages (CLBL) and Harris, Archer, & Waltke's Theological Wordbook of the Old Testament (TWOT),). 
+	These have been edited to conform with OpenScripture's extended Strongs by Tyndale House Cambridge. Alignment with dStrongs is not yet completed. 
+
+===== TBESG title, licence box, Gloss note, and long-definition note =====
+Lines 1-21:
+TBESG - Translators Brief lexicon of Extended Strongs for Greek - STEPBible.org CC BY
+See also:
+TFLSJ - Translators Formatted full LSJ Bible lexicon 0-5624 - STEPBible.org CC BY	
+TFLSJ - Translators Formatted full LSJ Bible lexicon extra - STEPBible.org CC BY
+=======================================================
+Lexicons for the tagged texts used by STEPBible, based on BHS for OT and LSJ for NT, backwardly compatible for any tagging based on Strong numbers. 
+Extended Strongs for Greek is backwardly compatible with original Strong and NASB, and extended to include all NT variants and LXX + variants.
+The Brief lexicon is based on the Abbott-Smith definitions, and is edited to conform with the extended Strongs. For a few words where Abbott-Smith lacks a definition, one is supplied  from MiddleLiddel (MD) or STEPBible scholars
+The Full lexicon is edited from the Full LSJ by Tyndale House scholars, formatted to make it easy to read, with expansion of abbreviations and revealing examples from Greek literature on hover over dates of the earliest source (added by Tyndale House)
+
+	==============================================================												
+	Data created by www.STEPBible.org based on work at  Tyndale House Cambridge (CC BY 4.0)												
+	==============================================================												
+	This licence allows you to:												
+	* Include any part of this data in software or publications and send it to AI servers  without requesting permission 												
+	* Download the data and reformat it for your application												
+	* Send any proposed corrections to STEPBible@Gmail.com to be verified 												
+	  (You MAY make changes yourself, but you should include a note of changes that can be viewed by those who use your new data)												
+	* Attribute the data to Tyndale House and STEPBible.org, and include a link to STEPBible.github.io/STEPBible-Data as the source of this data. 												
+	 Please do not post copies of this data file elsewhere, so that this remains the single up-to-date source"												
+	* We'd love to hear about your project and add it to our Partners Page when you make it available. Email us at STEPBible@Gmail.com.												
+
+Line 67 (Gloss field):
+* Gloss = a meaning in one word or as few as possible (by Tyndale scholars)
+
+Lines 78-80 (Meaning field):
+* Meaning = lexical entry. The Brief lexicon uses Abbot-Smith or MiddleLiddel. The LJS lexicon uses the Full LSJ formatted by Tyndale House, Cambridge. Those without attribution have been added by STEPBible. 
+(AS) = Abbott Smith - from https://github.com/translatable-exegetical-tools/Abbott-Smith, with corrections and adapted by Tyndale Scholars. 
+(ML) = Middle Liddell - from Perseus - used for Meaning in the Brief lexicon when there is no entry by (AS)

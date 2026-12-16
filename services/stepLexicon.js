@@ -7,8 +7,9 @@
  * Meaning column (Online Bible / abridged BDB) or TBESG's long Abbott-Smith
  * column. See the README in that folder.
  *
- * This module does not read the Open Scriptures Strong's dictionaries and
- * does not invent a gloss. A miss returns null.
+ * This module does not read a Strong's dictionary and does not invent a gloss.
+ * The Open Scriptures Strong's files are not in this repository. A miss
+ * returns null.
  */
 
 const fs = require('fs');
@@ -159,7 +160,12 @@ function normalizeStrongsId(strongsRaw, language) {
   const text = String(strongsRaw || '').trim();
   if (!text) return null;
   const firstToken = text.split('&')[0].split('/').pop().trim();
-  const match = firstToken.match(/^[HG]?(\d+)\s*([A-Za-z])?$/i);
+  // OSHB marks every word but the last of a multi-word Strong's entry with
+  // one trailing "+" (801 Hebrew tokens, 256 numbers, for example "1177+"
+  // and "4314+"). The lexicon key is that number. A second "+", or a "+"
+  // anywhere else, does not match, so the lookup misses instead of guessing
+  // a different id. A miss still returns null from lookupStepEntry.
+  const match = firstToken.match(/^[HG]?(\d+)\s*([A-Za-z])?\+?$/i);
   if (!match) return null;
   const prefix = language === 'GREEK' ? 'G' : 'H';
   const padded = prefix + match[1].padStart(4, '0');

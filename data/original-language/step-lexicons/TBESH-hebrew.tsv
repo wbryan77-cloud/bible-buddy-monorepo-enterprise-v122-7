@@ -7,8 +7,9 @@
 # Data source link: https://stepbible.github.io/STEPBible-Data
 # Also attribute to Tyndale House, Cambridge (www.tyndalehouse.com).
 # This file is a column subset. The upstream Meaning column is NOT included.
-# See LICENSE.md and README.md in this folder for the field-by-field license decision.
+# See LICENSE.md, UPSTREAM-LICENSE.txt, and README.md in this folder.
 # Change record: omitted the Meaning column; omitted non-lexicon preamble rows; renamed the Hebrew/Greek headword column to lexicalForm. Gloss text is unchanged.
+# Re-verified against commit 5de0a47f35f0fc13dfe1430d104e5db8a4285f9c. Gloss rows match that commit.
 eStrong	dStrong	uStrong	lexicalForm	transliteration	morph	gloss
 H0001	H0001G =	H0001G	אָב	av	H:N-M	father
 H0001	H0001H = a Part of	H2438H,	אָב	av	H:N-M	(Huram)-abi

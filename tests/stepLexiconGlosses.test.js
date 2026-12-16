@@ -42,10 +42,28 @@ async function main() {
   assert.ok(!/<b>/i.test(greekFile), 'Greek long-definition HTML must not be shipped');
   assert.ok(!greekFile.includes('love feasts'));
 
-  const strongsHebrew = fs.readFileSync(path.join(ROOT, 'data/original-language/strongs/strongs-hebrew-dictionary.js'), 'utf8').slice(0, 400);
-  const strongsGreek = fs.readFileSync(path.join(ROOT, 'data/original-language/strongs/strongs-greek-dictionary.js'), 'utf8').slice(0, 500);
-  assert.ok(strongsHebrew.includes('Copyright 2010, Open Scriptures. CC-BY-SA.'));
-  assert.ok(strongsGreek.includes('Copyright 2009, Open Scriptures. CC-BY-SA.'));
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'data/original-language/strongs/strongs-hebrew-dictionary.js')),
+    false,
+    'Open Scriptures Hebrew Strong\'s file must not be loaded',
+  );
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'data/original-language/strongs/strongs-greek-dictionary.js')),
+    false,
+    'Open Scriptures Greek Strong\'s file must not be loaded',
+  );
+  assert.equal(fs.existsSync(path.join(ROOT, 'data/original-language/strongs')), false);
+  const providerSrc = fs.readFileSync(path.join(ROOT, 'services/originalLanguageProvider.js'), 'utf8');
+  assert.ok(!providerSrc.includes('strongs-hebrew-dictionary'));
+  assert.ok(!providerSrc.includes('strongs-greek-dictionary'));
+  assert.ok(!providerSrc.includes('openscriptures/strongs'));
+  const upstreamLicense = fs.readFileSync(path.join(ROOT, 'data/original-language/step-lexicons/UPSTREAM-LICENSE.txt'), 'utf8');
+  assert.ok(upstreamLicense.includes('5de0a47f35f0fc13dfe1430d104e5db8a4285f9c'));
+  assert.ok(upstreamLicense.includes('Include any part of STEPBible-Data in any software or publications'));
+  assert.ok(upstreamLicense.includes('Permission should be gained from Online Bible'));
+  const legalCode = fs.readFileSync(path.join(ROOT, 'data/original-language/step-lexicons/CC-BY-4.0-legalcode.txt'), 'utf8');
+  assert.ok(legalCode.includes('Creative Commons Attribution 4.0 International Public License'));
+  assert.ok(!legalCode.includes('ShareAlike'));
 
   const create = lookupStepEntry('1254 a', 'HEBREW');
   assert.equal(create.gloss, 'to create');
@@ -62,6 +80,38 @@ async function main() {
   assert.equal(lookupStepEntry('99999', 'HEBREW'), null);
   assert.equal(lookupStepEntry('H99999', 'HEBREW'), null);
   assert.equal(lookupStepEntry('21370', 'GREEK'), null, 'empty STEP gloss is not a definition');
+
+  const baalHanan = lookupStepEntry('1177+', 'HEBREW');
+  assert.equal(baalHanan.gloss, 'Baal-hanan');
+  assert.equal(baalHanan.eStrong, 'H1177');
+  assert.equal(lookupStepEntry('4314+', 'HEBREW').gloss, 'Mezahab');
+  assert.equal(lookupStepEntry('1177+', 'HEBREW').gloss, lookupStepEntry('1177', 'HEBREW').gloss);
+  const prefixedPlus = lookupStepEntry('m/8528+', 'HEBREW');
+  assert.ok(prefixedPlus && prefixedPlus.gloss);
+  assert.equal(prefixedPlus.gloss, lookupStepEntry('8528', 'HEBREW').gloss);
+  assert.equal(lookupStepEntry('1177++', 'HEBREW'), null, 'a second plus is not stripped');
+  assert.equal(lookupStepEntry('+1177', 'HEBREW'), null);
+  assert.equal(lookupStepEntry('99999+', 'HEBREW'), null, 'unknown plus id stays a miss');
+
+  const plusNumbers = new Set();
+  let plusTokens = 0;
+  const hebrewDir = path.join(ROOT, 'data/original-language/hebrew-aramaic/raw');
+  for (const name of fs.readdirSync(hebrewDir)) {
+    if (!name.endsWith('.xml')) continue;
+    const xml = fs.readFileSync(path.join(hebrewDir, name), 'utf8');
+    const lemmaRe = /lemma="([^"]+)"/g;
+    let lemmaMatch;
+    while ((lemmaMatch = lemmaRe.exec(xml))) {
+      const last = lemmaMatch[1].split('/').pop().trim();
+      if (!/^\d+\+$/.test(last)) continue;
+      plusTokens += 1;
+      plusNumbers.add(last.slice(0, -1));
+      const entry = lookupStepEntry(lemmaMatch[1], 'HEBREW');
+      assert.ok(entry && entry.gloss, `${name} ${lemmaMatch[1]}`);
+    }
+  }
+  assert.equal(plusTokens, 801);
+  assert.equal(plusNumbers.size, 256);
 
   const hebrew = await getPassageStudy({ reference: 'Genesis 1:1' });
   assert.equal(hebrew.ok, true);
@@ -87,7 +137,8 @@ async function main() {
   assert.ok(hebrew.provenance.includes('https://www.STEPBible.org'));
   assert.ok(hebrew.provenance.includes('CC BY 4.0'));
   assert.ok(hebrew.provenance.includes('Open Scriptures'));
-  assert.ok(hebrew.provenance.includes('CC BY-SA'));
+  assert.ok(!hebrew.provenance.includes('CC BY-SA'));
+  assert.ok(hebrew.provenance.includes('STEP Bible does not endorse KUMFTA.'));
   assert.ok(hebrew.lexiconUseRule.includes('quote that gloss verbatim'));
   assert.ok(hebrew.lexiconUseRule.includes('labeled as commentary'));
   assert.ok(!hebrew.lexiconUseRule.toLowerCase().includes('paraphrase the gloss as the definition'));
@@ -111,7 +162,18 @@ async function main() {
   const greekReply = formatOriginalLanguageReply(greek);
   assert.ok(greekReply.includes('word [STEP Bible (CC BY 4.0)]'));
   assert.ok(greek.provenance.includes('TBESG'));
-  assert.ok(greek.provenance.includes('CC BY-SA'));
+  assert.ok(!greek.provenance.includes('CC BY-SA'));
+  assert.ok(greek.provenance.includes('STEP Bible does not endorse KUMFTA.'));
+
+  const compound = await getPassageStudy({ reference: 'Genesis 36:38' });
+  assert.equal(compound.ok, true);
+  const baalTokens = (compound.tokens || []).filter((token) => token.strongs === 'H1177');
+  assert.ok(baalTokens.length >= 2, 'Genesis 36:38 tags both parts of Baal-hanan, including the plus id');
+  for (const token of baalTokens) {
+    assert.equal(token.literalGloss, 'Baal-hanan');
+    assert.equal(token.glossSource, 'STEP');
+    assert.equal(token.glossLexicon, 'TBESH');
+  }
 
   const withEvidence = lexiconComposerInstruction({
     languageEvidence: [{ reference: 'John 1:1', tokens: [{ literalGloss: 'word' }] }],
@@ -143,34 +205,33 @@ async function main() {
   });
   assert.ok(!plainPrompt.includes('LEXICON DEFINITIONS (binding)'));
 
-  const strongsNotice = [
-    "Strong's Hebrew and Greek Dictionary Data",
-    '',
-    'Original works by James Strong (Greek, 1890; Hebrew, 1894), public domain in the United States.',
-    '',
-    'Digital edition © 2009–2010 Open Scriptures, licensed under Creative Commons Attribution-ShareAlike (CC BY-SA; version unspecified in the upstream source).',
-    '',
-    'Digitization, editing, corrections and transliteration contributions credited to Ulrik Petersen, David Instone-Brewer and David Troidl, as identified in the original source files.',
-    '',
-    'Source: https://github.com/openscriptures/strongs',
-    '',
-    "Dictionary excerpts are identified as such. KUMFTA's independent study commentary is distinguished from the original dictionary entries.",
-    '',
-    'The applicable third-party license governs the dictionary material. No endorsement of KUMFTA by the original contributors is implied.',
-    '',
-    'The exact Creative Commons license version for the Open Scriptures digital edition is under review.',
-  ].join('\n');
+  const confirmedLicense = 'Confirmed license: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/legalcode. The license permits reproduction and adaptation for any purpose, including commercial use. Attribution is required, and changes to the data must be recorded. There is no share-alike condition.';
   const creditsDoc = fs.readFileSync(path.join(ROOT, 'data/original-language/CREDITS.md'), 'utf8');
-  assert.ok(creditsDoc.includes(strongsNotice), 'CREDITS.md contains the approved Strong\'s notice');
+  assert.ok(creditsDoc.includes('Credit **STEP Bible**, linked to [https://www.STEPBible.org](https://www.STEPBible.org).'));
+  assert.ok(creditsDoc.includes('https://stepbible.github.io/STEPBible-Data'));
+  assert.ok(creditsDoc.includes('https://www.tyndalehouse.com'));
+  assert.ok(creditsDoc.includes('5de0a47f35f0fc13dfe1430d104e5db8a4285f9c'));
+  assert.ok(creditsDoc.includes('no share-alike condition'));
+  assert.ok(creditsDoc.includes('STEP Bible does not endorse KUMFTA.'));
+  assert.ok(!/under review/i.test(creditsDoc));
+  assert.ok(!creditsDoc.includes('openscriptures/strongs'));
+  assert.ok(!creditsDoc.includes('CC BY-SA'));
 
   const credits = getArticle('word-study-sources');
   assert.ok(credits, 'help center credits article');
-  assert.ok(credits.body.includes(strongsNotice), 'help center contains the approved Strong\'s notice');
+  assert.ok(credits.body.includes(confirmedLicense), 'help center states the confirmed STEP license');
   assert.ok(credits.body.includes('STEP Bible'));
   assert.ok(credits.body.includes('https://www.STEPBible.org'));
+  assert.ok(credits.body.includes('https://stepbible.github.io/STEPBible-Data'));
+  assert.ok(credits.body.includes('https://www.tyndalehouse.com'));
   assert.ok(credits.body.includes('CC BY 4.0'));
-  assert.ok(credits.body.includes('Open Scriptures'));
-  assert.ok(credits.body.includes('CC BY-SA'));
+  assert.ok(credits.body.includes('including commercial use'));
+  assert.ok(credits.body.includes('no share-alike condition'));
+  assert.ok(credits.body.includes('STEP Bible does not endorse KUMFTA.'));
+  assert.ok(credits.body.includes('Open Scriptures Hebrew Bible'));
+  assert.ok(!/under review/i.test(credits.body));
+  assert.ok(!credits.body.includes('openscriptures/strongs'));
+  assert.ok(!credits.body.includes('CC BY-SA'));
 
   console.log('PASS stepLexiconGlosses');
 }

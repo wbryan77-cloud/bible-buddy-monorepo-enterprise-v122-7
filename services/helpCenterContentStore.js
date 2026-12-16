@@ -120,26 +120,16 @@ const HUMAN_SUPPORT_BODY =
 const STRUCTURED_STUDY_BODY =
   'If you ask for an explicit Bible study — for example “Help me study forgiveness” or “Give me a Bible study on the Sabbath” — Buddy may reply with a Scripture-first study outline: theme, key King James passages, how they connect, and short reflection prompts. Ordinary questions like “What is the Sabbath?” stay conversational. Prayer, grief, and medical concerns still use their normal care paths. Structured study quotes retrieved Scripture; it does not invent verses or by itself change doctrine. If there is not enough retrieved Scripture for a study outline, Buddy answers in normal conversation instead.';
 
-const STRONGS_HEBREW_GREEK_DICTIONARY_NOTICE = `Strong's Hebrew and Greek Dictionary Data
+const STEP_WORD_STUDY_LICENSE_NOTICE = `Credit: STEP Bible, linked to https://www.STEPBible.org. Also attribute the data to Tyndale House, Cambridge (https://www.tyndalehouse.com) and STEPBible.org, and include https://stepbible.github.io/STEPBible-Data as the source of this data.
 
-Original works by James Strong (Greek, 1890; Hebrew, 1894), public domain in the United States.
+Confirmed license: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/legalcode. The license permits reproduction and adaptation for any purpose, including commercial use. Attribution is required, and changes to the data must be recorded. There is no share-alike condition. Repository commit: 5de0a47f35f0fc13dfe1430d104e5db8a4285f9c of https://github.com/STEPBible/STEPBible-Data.
 
-Digital edition © 2009–2010 Open Scriptures, licensed under Creative Commons Attribution-ShareAlike (CC BY-SA; version unspecified in the upstream source).
-
-Digitization, editing, corrections and transliteration contributions credited to Ulrik Petersen, David Instone-Brewer and David Troidl, as identified in the original source files.
-
-Source: https://github.com/openscriptures/strongs
-
-Dictionary excerpts are identified as such. KUMFTA's independent study commentary is distinguished from the original dictionary entries.
-
-The applicable third-party license governs the dictionary material. No endorsement of KUMFTA by the original contributors is implied.
-
-The exact Creative Commons license version for the Open Scriptures digital edition is under review.`;
+STEP Bible does not endorse KUMFTA.`;
 
 const WORD_STUDY_SOURCES_BODY =
-  'When a word study shows what a Hebrew, Aramaic, or Greek word means, that short definition is a STEP Bible lexicon gloss. Hebrew and Aramaic glosses come from STEP Bible TBESH. Greek glosses come from STEP Bible TBESG. Both are used under Creative Commons Attribution 4.0 (CC BY 4.0). Credit: STEP Bible, https://www.STEPBible.org. Source data: https://stepbible.github.io/STEPBible-Data. The gloss is quoted as published. If Buddy adds an explanation, that explanation is commentary, not a replacement for the STEP Bible gloss. If STEP has no entry for a word, the study shows no definition for it.\n\n'
-  + STRONGS_HEBREW_GREEK_DICTIONARY_NOTICE
-  + '\n\nThe Hebrew and Aramaic text and morphology are the Open Scriptures Hebrew Bible (CC BY 4.0). The Greek text, morphology, and Strong\'s numbers are the Nestle 1904 edition (CC0) from biblicalhumanities.org.';
+  'When a word study shows what a Hebrew, Aramaic, or Greek word means, that short definition is a STEP Bible lexicon gloss. Hebrew and Aramaic glosses come from STEP Bible TBESH. Greek glosses come from STEP Bible TBESG. The gloss is quoted as published. If Buddy adds an explanation, that explanation is commentary, not a replacement for the STEP Bible gloss. If STEP has no entry for a word, the study shows no definition for it.\n\n'
+  + STEP_WORD_STUDY_LICENSE_NOTICE
+  + '\n\nThe Hebrew and Aramaic text and morphology are the Open Scriptures Hebrew Bible (CC BY 4.0). The Greek text, morphology, and Strong\'s numbers are the Nestle 1904 edition (CC0) from biblicalhumanities.org. The Open Scriptures digitization of Strong\'s dictionaries is not used.';
 
 function ensureSeedArticlesPresent(doc) {
   let changed = false;
@@ -215,7 +205,11 @@ function repairKnownDocumentationOverclaims(doc) {
     }
     if (article.id === 'word-study-sources') {
       const body = String(article.body || '');
-      if (!body.includes(STRONGS_HEBREW_GREEK_DICTIONARY_NOTICE)) {
+      if (
+        !body.includes(STEP_WORD_STUDY_LICENSE_NOTICE) ||
+        /under review/i.test(body) ||
+        body.includes('openscriptures/strongs')
+      ) {
         article.body = WORD_STUDY_SOURCES_BODY;
         article.updatedAt = new Date().toISOString();
         article.version = Number(article.version || 1) + 1;
@@ -363,7 +357,12 @@ function needsDocumentationRepair(doc) {
     if (a.id === 'how-do-i-contact-a-person' && !/does not offer phone/i.test(body)) {
       return true;
     }
-    if (a.id === 'word-study-sources' && !body.includes(STRONGS_HEBREW_GREEK_DICTIONARY_NOTICE)) {
+    if (
+      a.id === 'word-study-sources' &&
+      (!body.includes(STEP_WORD_STUDY_LICENSE_NOTICE) ||
+        /under review/i.test(body) ||
+        body.includes('openscriptures/strongs'))
+    ) {
       return true;
     }
     return false;

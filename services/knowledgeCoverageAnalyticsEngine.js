@@ -512,7 +512,7 @@ async function buildOriginalLanguageCoverageReport() {
     doctrineTopicsTotal: doctrineReport.topics.length,
     misleadingGlossOrderNote,
     unsupportedLexicalNotes: 'none found — literalGloss is always the STEP Bible Gloss field, never a free-text AI note and never a Strong\'s substitute',
-    datasetVersionConsistency: 'OSHB (Westminster Leningrad Codex, CC BY 4.0) + Nestle1904 GNT (CC0) + STEP Bible TBESH/TBESG glosses (CC BY 4.0, commit 5de0a47f35f0fc13dfe1430d104e5db8a4285f9c). Open Scriptures Strong\'s (CC BY-SA) is retained as a backup and is not the reader-facing definition. See data/original-language/CORPUS-METADATA.json',
+    datasetVersionConsistency: 'OSHB (Westminster Leningrad Codex, CC BY 4.0) + Nestle1904 GNT (CC0) + STEP Bible TBESH/TBESG glosses (CC BY 4.0, commit 5de0a47f35f0fc13dfe1430d104e5db8a4285f9c). The Open Scriptures Strong\'s dictionary files are not included. See data/original-language/CORPUS-METADATA.json',
   };
 
   return { perBook, summary };
