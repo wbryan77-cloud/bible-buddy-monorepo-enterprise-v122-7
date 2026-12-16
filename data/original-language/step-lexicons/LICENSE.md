@@ -2,7 +2,21 @@
 
 Copyright and license of the data in this folder: **Creative Commons Attribution 4.0 International (CC BY 4.0)**.
 
-https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+The STEPBible-Data wording at commit `5de0a47f35f0fc13dfe1430d104e5db8a4285f9c` is copied in `UPSTREAM-LICENSE.txt`. The CC BY 4.0 legal code is copied in `CC-BY-4.0-legalcode.txt`.
+
+Commercial use is permitted. CC BY 4.0 Section 2(a)(1) grants the right to reproduce and Share the Licensed Material, in whole or in part, and to produce, reproduce, and Share Adapted Material. The license has no NonCommercial condition and no ShareAlike condition. The Creative Commons deed states that sharing and adaptation are allowed "for any purpose, even commercially" (https://creativecommons.org/licenses/by/4.0/). The STEP README at that commit says: "Include any part of STEPBible-Data in any software or publications without requesting permission." The lexicon file headers say: "Include any part of this data in software or publications and send it to AI servers without requesting permission" and "Download the data and reformat it for your application."
+
+Conditions, from that same text and from CC BY 4.0 Section 3:
+
+- Credit "STEP Bible" linked to https://www.STEPBible.org.
+- Attribute the data to Tyndale House and STEPBible.org, and link to https://stepbible.github.io/STEPBible-Data as the source.
+- Indicate changes. The change record is in this file.
+- Indicate the CC BY 4.0 license, including the link above.
+- Do not imply endorsement. CC BY 4.0 Section 2(a)(6). STEP Bible does not endorse KUMFTA.
+
+There is no share-alike requirement.
 
 ## Attribution
 
@@ -41,6 +55,6 @@ Gloss wording is unchanged from the pinned commit.
 
 **Person-preamble blocks** that sit above the Greek lexicon table were not imported. They are not the gloss table.
 
-## Strong's
+## Strong's dictionaries
 
-The Open Scriptures Strong's dictionaries live in `data/original-language/strongs/` under their own CC BY-SA terms. They are not part of this license and are not mixed into these files.
+The Open Scriptures digitization of Strong's Hebrew and Greek dictionaries is not in this repository and is not mixed into these files. Reader-facing definitions are the STEP glosses above.

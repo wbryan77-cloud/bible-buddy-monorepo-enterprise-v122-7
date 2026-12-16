@@ -16,9 +16,9 @@
  *   - Word meanings: STEP Bible TBESH / TBESG short Gloss fields, CC BY 4.0.
  *     See data/original-language/step-lexicons/LICENSE.md.
  *
- * The Open Scriptures Strong's files remain in data/original-language/strongs/
- * as an unmodified backup. This module does not read them and does not
- * substitute them when STEP has no gloss.
+ * This module does not read a Strong's dictionary. The Open Scriptures
+ * Strong's files are not in this repository and are not substituted when
+ * STEP has no gloss.
  *
  * This module NEVER invents a token, lemma, morphology code, Strong's
  * number, or gloss. Where the source data does not cover something, the
@@ -50,8 +50,8 @@ const {
 const HEBREW_ROOT = path.join(__dirname, '..', 'data', 'original-language', 'hebrew-aramaic', 'raw');
 const GREEK_CSV_PATH = path.join(__dirname, '..', 'data', 'original-language', 'greek', 'raw', 'Nestle1904.csv');
 
-const PROVENANCE_HEBREW = 'Open Scriptures Hebrew Bible (Westminster Leningrad Codex, CC BY 4.0, https://github.com/openscriptures/morphhb). Word meanings: STEP Bible TBESH glosses, CC BY 4.0, STEP Bible https://www.STEPBible.org (source: https://stepbible.github.io/STEPBible-Data). Strong\'s Hebrew dictionary digitized by Open Scriptures (CC BY-SA, https://github.com/openscriptures/strongs) is kept as a backup and is not the definition shown here.';
-const PROVENANCE_GREEK = 'Nestle 1904 Greek New Testament morphology, lemma, and Strong\'s numbers (biblicalhumanities.org, CC0). Word meanings: STEP Bible TBESG glosses, CC BY 4.0, STEP Bible https://www.STEPBible.org (source: https://stepbible.github.io/STEPBible-Data). Strong\'s Greek dictionary digitized by Open Scriptures (CC BY-SA, https://github.com/openscriptures/strongs) is kept as a backup and is not the definition shown here.';
+const PROVENANCE_HEBREW = 'Open Scriptures Hebrew Bible (Westminster Leningrad Codex, CC BY 4.0, https://github.com/openscriptures/morphhb). Word meanings: STEP Bible TBESH glosses, CC BY 4.0, credit STEP Bible https://www.STEPBible.org, Tyndale House https://www.tyndalehouse.com (source: https://stepbible.github.io/STEPBible-Data). STEP Bible does not endorse KUMFTA.';
+const PROVENANCE_GREEK = 'Nestle 1904 Greek New Testament morphology, lemma, and Strong\'s numbers (biblicalhumanities.org, CC0). Word meanings: STEP Bible TBESG glosses, CC BY 4.0, credit STEP Bible https://www.STEPBible.org, Tyndale House https://www.tyndalehouse.com (source: https://stepbible.github.io/STEPBible-Data). STEP Bible does not endorse KUMFTA.';
 const SOURCE_DATASET_HEBREW = 'Open Scriptures Hebrew Bible morphology (CC BY 4.0); word meaning from STEP Bible TBESH gloss (CC BY 4.0)';
 const SOURCE_DATASET_GREEK = 'Nestle 1904 GNT morphology/lemma/Strong\'s numbers (biblicalhumanities.org, CC0); word meaning from STEP Bible TBESG gloss (CC BY 4.0)';
 
@@ -197,10 +197,11 @@ function resolveLanguageAndKey(parsed) {
 
 /**
  * Reader-facing definition for one source token.
- * OSHB lemmas look like "1254 a" or "b/7225". Nestle strong's look like
+ * OSHB lemmas look like "1254 a", "b/7225", or "1177+" (a trailing "+" marks
+ * part of a multi-word Strong's entry). Nestle strong's look like
  * "1510&5707" (lexical number, then a morphology code that is not a second
  * lexicon entry). STEP is keyed by extended Strong's numbers. A miss leaves
- * the gloss empty; Strong's text is not filled in.
+ * the gloss empty. No Strong's dictionary text is filled in.
  */
 function defineToken(strongsRaw, language) {
   const normalized = normalizeStrongsId(strongsRaw, language);

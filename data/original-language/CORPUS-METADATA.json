@@ -39,30 +39,6 @@
       }
     },
     {
-      "id": "STRONGS_HEBREW",
-      "name": "Strong's Exhaustive Concordance — Hebrew/Aramaic Dictionary (1894), digitized",
-      "sourceRepo": "https://github.com/openscriptures/strongs",
-      "sourceCommitFetched": "master (fetched 2026-07-19)",
-      "license": "CC BY-SA (per in-file header comment: \"Copyright 2010, Open Scriptures. CC-BY-SA. Derived from XML.\"). No standalone LICENSE.md file exists in the source repository at the time of this fetch; this citation is the file's own header, preserved verbatim as provenance.",
-      "commercialUsePermitted": true,
-      "localPath": "data/original-language/strongs/strongs-hebrew-dictionary.js",
-      "format": "CommonJS module exporting an object keyed by Strong's number, fields: lemma, xlit, pron, derivation, strongs_def, kjv_def",
-      "readerFacingDefinitions": false,
-      "role": "Unmodified backup reference. services/originalLanguageProvider.js does not read this file for the definitions shown to readers or passed to the companion."
-    },
-    {
-      "id": "STRONGS_GREEK",
-      "name": "Strong's Exhaustive Concordance — Greek Dictionary (1890), digitized",
-      "sourceRepo": "https://github.com/openscriptures/strongs",
-      "sourceCommitFetched": "master (fetched 2026-07-19)",
-      "license": "CC BY-SA (per in-file header comment: \"Copyright 2009, Open Scriptures. CC-BY-SA. Derived from XML.\").",
-      "commercialUsePermitted": true,
-      "localPath": "data/original-language/strongs/strongs-greek-dictionary.js",
-      "format": "CommonJS module exporting an object keyed by Strong's number, fields: lemma, translit, derivation, strongs_def, kjv_def",
-      "readerFacingDefinitions": false,
-      "role": "Unmodified backup reference. services/originalLanguageProvider.js does not read this file for the definitions shown to readers or passed to the companion."
-    },
-    {
       "id": "STEP_TBESH",
       "name": "STEP Bible TBESH — Translators Brief lexicon of Extended Strongs for Hebrew (Gloss extract)",
       "coverage": "Hebrew and Aramaic extended Strong's numbers used by the Open Scriptures Hebrew Bible, including lettered homographs such as H1254a",
@@ -113,9 +89,9 @@
   ],
   "governanceNotes": [
     "No dataset in this import was AI-generated. All lemma, morphology, Strong's-number, and gloss data trace to the named human scholarly sources above.",
-    "Reader-facing word meanings are STEP Bible glosses (CC BY 4.0), keyed by Strong's and extended Strong's numbers. The Open Scriptures Strong's files are retained unmodified and are not substituted when STEP has no entry.",
+    "Reader-facing word meanings are STEP Bible glosses (CC BY 4.0), keyed by Strong's and extended Strong's numbers. The Open Scriptures Strong's dictionary files were removed and are not loaded. A missing STEP gloss is left blank.",
     "The Latin Vulgate was NOT imported in this batch (no validated open dataset located under the time available); it remains a documented gap, not a fabricated substitute. See docs/alpha/phase6-knowledge-<timestamp>/ report for this blocker.",
     "The Septuagint (LXX) was NOT imported in this batch for the same reason and is documented as a gap, not fabricated.",
-    "services/originalLanguageProvider.js reads the morphology files and the STEP gloss extracts. It does not call an LLM, and it does not read the Strong's dictionary files when building a word study."
+    "services/originalLanguageProvider.js reads the morphology files and the STEP gloss extracts. It does not call an LLM, and it does not read a Strong's dictionary when building a word study."
   ]
 }
